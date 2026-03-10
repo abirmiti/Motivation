@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎬 Facebook Reels Script Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0a0a1a 0%, #12122a 40%, #1a0a2e 100%);
+      font-family: 'Segoe UI', 'Noto Sans Bengali', Arial, sans-serif;
+      color: #fff;
+      padding: 20px 16px 60px;
+    }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header-icon { font-size: 44px; margin-bottom: 6px; }
+    .header h1 {
+      font-size: 22px; font-weight: 900;
+      background: linear-gradient(90deg,#FF6B35,#F9C74F,#00C9A7,#845EC2);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header p { color: #666; font-size: 12px; margin-top: 6px; }
+
+    /* API Key Banner */
+    #api-banner {
+      max-width: 720px; margin: 0 auto 16px;
+      background: rgba(255,107,53,0.1); border: 1.5px solid #FF6B35;
+      border-radius: 12px; padding: 14px 18px;
+    }
+    #api-banner p { font-size: 13px; color: #FF6B35; margin-bottom: 10px; font-weight: 600; }
+    #api-banner input {
+      width: 100%; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid #FF6B35; background: rgba(0,0,0,0.3);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    #api-banner input::placeholder { color: #666; }
+    #api-save-btn {
+      margin-top: 8px; padding: 8px 18px; border-radius: 8px; border: none;
+      background: linear-gradient(135deg,#FF6B35,#F9C74F);
+      color: #000; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    #api-ok { display: none; color: #00C9A7; font-size: 13px; margin-top: 8px; }
+
+    /* Steps */
+    .steps { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 20px; }
+    .step-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); color: #444;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; transition: all 0.3s; flex-shrink: 0;
+    }
+    .step-dot.active { background: linear-gradient(135deg,#FF6B35,#F9C74F); color: #000; }
+    .step-dot.done { background: #00C9A7; color: #000; }
+    .step-label { font-size: 11px; color: #444; }
+    .step-label.active { color: #ddd; }
+    .step-line { width: 18px; height: 1px; background: #2a2a3a; }
+    .step-line.done { background: #00C9A7; }
+
+    /* Card */
+    .card {
+      max-width: 720px; margin: 0 auto 14px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px; padding: 20px;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .card-label {
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      font-weight: 800; margin-bottom: 14px;
+    }
+
+    /* Buttons row */
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .week-btn, .type-btn {
+      border: 1.5px solid transparent; background: rgba(255,255,255,0.05);
+      color: #999; cursor: pointer; font-size: 12px; transition: all 0.2s;
+      font-family: inherit;
+    }
+    .week-btn { padding: 8px 14px; border-radius: 9px; font-weight: 600; }
+    .type-btn { padding: 6px 12px; border-radius: 20px; }
+
+    /* Main action button */
+    .main-btn {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg,#FF6B35,#F9C74F);
+      color: #000; font-weight: 800; font-size: 15px;
+      cursor: pointer; font-family: inherit;
+    }
+    .main-btn:disabled { background: #1e1e2e; color: #555; cursor: not-allowed; }
+
+    /* Title list */
+    .title-btn {
+      width: 100%; padding: 12px 15px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.02);
+      color: #eee; text-align: left; cursor: pointer;
+      font-size: 13px; display: flex; align-items: center;
+      gap: 10px; transition: all 0.2s; margin-bottom: 7px;
+      font-family: inherit;
+    }
+    .title-btn:hover { border-color: #845EC2; background: rgba(132,94,194,0.08); }
+    .title-btn.active { border-color: #845EC2; background: rgba(132,94,194,0.12); }
+    .refresh-btn {
+      margin-top: 10px; width: 100%; padding: 8px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08); background: transparent;
+      color: #555; cursor: pointer; font-size: 12px; font-family: inherit;
+    }
+
+    /* Loading */
+    .loading { text-align: center; padding: 44px 0; }
+    .loading-icon { font-size: 46px; margin-bottom: 10px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* Script meta */
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .info-box {
+      background: rgba(0,0,0,0.2); border-radius: 9px;
+      padding: 10px 13px; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .info-box.full { grid-column: 1 / -1; }
+    .info-box-label { font-size: 9px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .info-box-val { font-size: 12.5px; color: #ccc; line-height: 1.7; }
+
+    /* Scene card */
+    .scene-card { margin-bottom: 14px; border-radius: 14px; overflow: hidden; }
+    .scene-header {
+      padding: 10px 14px; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    .scene-title-wrap { display: flex; align-items: center; gap: 9px; }
+    .scene-emoji { font-size: 20px; }
+    .scene-name { font-weight: 800; font-size: 13px; }
+    .scene-time { font-size: 10px; color: #666; }
+    .copy-scene-btn {
+      padding: 4px 11px; border-radius: 7px;
+      background: transparent; cursor: pointer;
+      font-size: 10px; font-family: inherit;
+    }
+    .scene-body { padding: 14px; background: rgba(0,0,0,0.2); }
+    .row-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+    .row-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+    .row-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 5px; }
+    .row-text { font-size: 13px; color: #d0d0d0; line-height: 1.7; }
+    .row-text.italic { font-style: italic; }
+    .row-text.bold { font-weight: 600; }
+    .ai-prompt-box {
+      margin: 10px 0; padding: 11px 13px;
+      border-radius: 10px; background: #0d0a1e;
+    }
+    .ai-prompt-header { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+    .ai-prompt-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .ai-prompt-sub { font-size: 9px; color: #444; }
+    .ai-prompt-text {
+      font-size: 12px; color: #bbb; line-height: 1.8;
+      font-family: monospace; white-space: pre-wrap;
+    }
+    .tip-box { margin-top: 9px; padding: 7px 11px; border-radius: 8px; }
+    .tip-text { font-size: 11px; color: #888; font-style: italic; }
+
+    /* Copy all */
+    .copy-all-btn {
+      margin-top: 16px; width: 100%; padding: 13px;
+      border-radius: 12px; border: none;
+      background: linear-gradient(135deg,#845EC2,#C084FC);
+      color: #fff; font-weight: 800; font-size: 14px;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 4px 24px rgba(132,94,194,0.3);
+    }
+    .copy-all-btn.copied {
+      background: linear-gradient(135deg,#00C9A7,#00a870);
+      box-shadow: 0 4px 24px rgba(0,201,167,0.3);
+    }
+
+    /* Error */
+    .error-box { text-align: center; padding: 28px 0; }
+    .error-box p { color: #FF6B35; font-size: 13px; }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+
+    sub-label { font-size: 12px; color: #777; margin-bottom: 8px; display: block; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">🎬</div>
+  <h1>Facebook Reels Script Generator</h1>
+  <p>Scene-by-Scene স্ক্রিপ্ট + AI Video Prompt সহ 🤖</p>
+</div>
+
+<!-- API Key Banner -->
+<div id="api-banner">
+  <p>⚠️ শুরু করতে আপনার Anthropic API Key দিন</p>
+  <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." />
+  <br/>
+  <button id="api-save-btn" onclick="saveApiKey()">✅ Save & Start</button>
+  <p id="api-ok">✅ API Key সেভ হয়েছে!</p>
+</div>
+
+<!-- Steps -->
+<div class="steps" id="steps-bar">
+  <div class="step-dot active" id="dot-1">1</div>
+  <span class="step-label active" id="lbl-1">সেটআপ</span>
+  <div class="step-line" id="line-1"></div>
+  <div class="step-dot" id="dot-2">2</div>
+  <span class="step-label" id="lbl-2">টাইটেল</span>
+  <div class="step-line" id="line-2"></div>
+  <div class="step-dot" id="dot-3">3</div>
+  <span class="step-label" id="lbl-3">স্ক্রিপ্ট</span>
+</div>
+
+<!-- STEP 1 -->
+<div class="card" id="step1-card">
+  <div class="card-label" style="color:#F9C74F">STEP 1 — সপ্তাহ ও Content Type</div>
+  <p style="font-size:12px;color:#777;margin-bottom:8px;">📅 সপ্তাহ বেছে নিন:</p>
+  <div class="btn-row" id="week-btns"></div>
+  <p style="font-size:12px;color:#777;margin-bottom:8px;">🎬 Content Type বেছে নিন:</p>
+  <div class="btn-row" id="type-btns"></div>
+  <button class="main-btn" id="gen-titles-btn" onclick="generateTitles()">✨ AI দিয়ে ৭টি টাইটেল তৈরি করুন</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="card hidden" id="step2-card">
+  <div class="card-label" style="color:#00C9A7">STEP 2 — টাইটেল বেছে নিন</div>
+  <p style="font-size:12px;color:#666;margin-bottom:10px;">স্ক্রিপ্ট বানাতে চান এমন টাইটেলে ক্লিক করুন 👇</p>
+  <div id="titles-list"></div>
+  <button class="refresh-btn" onclick="generateTitles()">🔄 নতুন ৭টি টাইটেল</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="card hidden" id="step3-card">
+  <div class="card-label" style="color:#845EC2">STEP 3 — Scene-by-Scene স্ক্রিপ্ট</div>
+  <div id="selected-title-box" style="display:none; background:#845EC215; border-radius:10px; padding:10px 14px; margin-bottom:16px; border-left:3px solid #845EC2;">
+    <p style="margin:0;font-size:13px;color:#ccc;">📌 <b id="selected-title-text" style="color:#fff"></b></p>
+  </div>
+  <div class="loading" id="script-loading">
+    <div class="loading-icon">🎬</div>
+    <p style="color:#777;font-size:14px;">Scene-by-Scene স্ক্রিপ্ট তৈরি হচ্ছে...</p>
+    <p style="color:#444;font-size:11px;">AI Video Prompt সহ — একটু সময় লাগবে</p>
+  </div>
+  <div id="script-output" class="hidden"></div>
+  <div class="error-box hidden" id="script-error">
+    <p>⚠️ সমস্যা হয়েছে — আবার টাইটেলে ক্লিক করুন।</p>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const WEEK_TYPES = [
+  { id:1, label:"সপ্তাহ ১", theme:"Motivational", icon:"🔥", color:"#FF6B35" },
+  { id:2, label:"সপ্তাহ ২", theme:"Entertainment", icon:"😂", color:"#00C9A7" },
+  { id:3, label:"সপ্তাহ ৩", theme:"Motivational", icon:"💪", color:"#845EC2" },
+  { id:4, label:"সপ্তাহ ৪", theme:"Entertainment", icon:"🎭", color:"#F9C74F" },
+];
+const CONTENT_TYPES = [
+  "Motivational Story","Life Tips","Inspirational Quote Video",
+  "Personal Story","Entertainment / Funny","Trending Reel",
+  "Comedy Skit","Relatable Content",
+];
+const SCENE_COLORS = ["#FF6B35","#F9C74F","#00C9A7","#845EC2","#E8537A"];
+const SCENE_EMOJIS = {"HOOK":"🎣","BODY 1":"🎬","BODY 2":"🎬","CLIMAX":"⚡","CTA":"📣"};
+
+let selectedWeek = WEEK_TYPES[0];
+let selectedType = CONTENT_TYPES[0];
+let currentScript = null;
+let apiKey = localStorage.getItem("anthropic_api_key") || "";
+
+// ─── INIT ─────────────────────────────────────────────────
+window.onload = () => {
+  if (apiKey) {
+    document.getElementById("api-key-input").value = apiKey;
+    document.getElementById("api-ok").style.display = "block";
+    document.getElementById("api-banner").style.borderColor = "#00C9A7";
+    document.getElementById("api-banner").style.background = "rgba(0,201,167,0.08)";
+  }
+  buildWeekBtns();
+  buildTypeBtns();
+};
+
+function saveApiKey() {
+  const val = document.getElementById("api-key-input").value.trim();
+  if (!val) { alert("API Key দিন!"); return; }
+  apiKey = val;
+  localStorage.setItem("anthropic_api_key", val);
+  document.getElementById("api-ok").style.display = "block";
+  document.getElementById("api-banner").style.borderColor = "#00C9A7";
+  document.getElementById("api-banner").style.background = "rgba(0,201,167,0.08)";
+}
+
+// ─── BUILD BUTTONS ────────────────────────────────────────
+function buildWeekBtns() {
+  const wrap = document.getElementById("week-btns");
+  wrap.innerHTML = "";
+  WEEK_TYPES.forEach(w => {
+    const btn = document.createElement("button");
+    btn.className = "week-btn";
+    btn.innerHTML = `${w.icon} ${w.label} <small style="opacity:0.6">(${w.theme})</small>`;
+    btn.onclick = () => { selectedWeek = w; buildWeekBtns(); };
+    if (selectedWeek.id === w.id) {
+      btn.style.borderColor = w.color;
+      btn.style.background = w.color + "18";
+      btn.style.color = w.color;
+    }
+    wrap.appendChild(btn);
+  });
+}
+
+function buildTypeBtns() {
+  const wrap = document.getElementById("type-btns");
+  wrap.innerHTML = "";
+  CONTENT_TYPES.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "type-btn";
+    btn.textContent = t;
+    btn.onclick = () => { selectedType = t; buildTypeBtns(); };
+    if (selectedType === t) {
+      btn.style.borderColor = "#00C9A7";
+      btn.style.background = "#00C9A718";
+      btn.style.color = "#00C9A7";
+    }
+    wrap.appendChild(btn);
+  });
+}
+
+// ─── STEPS UI ─────────────────────────────────────────────
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const dot = document.getElementById(`dot-${i}`);
+    const lbl = document.getElementById(`lbl-${i}`);
+    dot.className = "step-dot" + (i < n ? " done" : i === n ? " active" : "");
+    dot.textContent = i < n ? "✓" : i;
+    lbl.className = "step-label" + (i === n ? " active" : "");
+    if (i < 3) document.getElementById(`line-${i}`).className = "step-line" + (i < n ? " done" : "");
+  });
+}
+
+// ─── API CALL ─────────────────────────────────────────────
+async function callClaude(prompt, maxTokens = 1000) {
+  if (!apiKey) { alert("আগে API Key দিন!"); throw new Error("No API key"); }
+  const PROXY = "https://corsproxy.io/?url=https://api.anthropic.com/v1/messages";
+  const res = await fetch(PROXY, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: maxTokens,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content?.map(b => b.text || "").join("") || "";
+}
+
+// ─── GENERATE TITLES ──────────────────────────────────────
+async function generateTitles() {
+  const btn = document.getElementById("gen-titles-btn");
+  btn.disabled = true;
+  btn.textContent = "⏳ টাইটেল তৈরি হচ্ছে...";
+  document.getElementById("step2-card").classList.add("hidden");
+  document.getElementById("step3-card").classList.add("hidden");
+  setStep(1);
+  try {
+    const prompt = `You are a Facebook Reels content creator. Generate 7 catchy Bengali video titles.
+Week: ${selectedWeek.label}, Theme: ${selectedWeek.theme}, Type: ${selectedType}
+Rules: each title on one line, curiosity-inducing, in Bengali only.
+Return ONLY a numbered list, nothing else:
+1. title
+2. title`;
+    const raw = await callClaude(prompt, 500);
+    const lines = raw.split("\n").map(l => l.replace(/^\d+[\.\)]\s*/,"").trim()).filter(l => l.length > 5);
+    buildTitleList(lines.slice(0,7));
+    document.getElementById("step2-card").classList.remove("hidden");
+    setStep(2);
+  } catch(e) {
+    alert("সমস্যা হয়েছে: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ AI দিয়ে ৭টি টাইটেল তৈরি করুন";
+  }
+}
+
+function buildTitleList(titles) {
+  const wrap = document.getElementById("titles-list");
+  wrap.innerHTML = "";
+  titles.forEach((t, i) => {
+    const btn = document.createElement("button");
+    btn.className = "title-btn";
+    btn.innerHTML = `<span style="color:#F9C74F;font-weight:800;flex-shrink:0">${i+1}.</span><span style="flex:1">${t}</span><span style="color:#845EC2">▶</span>`;
+    btn.onclick = () => {
+      wrap.querySelectorAll(".title-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      generateScript(t);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+// ─── PARSE SCRIPT TEXT ────────────────────────────────────
+function parseScriptText(raw, title) {
+  const result = { title, total_duration:"30-45 sec", music_tip:"", caption:"", hashtags:[], scenes:[] };
+  const get1 = (key) => { const m = raw.match(new RegExp(`${key}:\\s*(.+)`)); return m ? m[1].trim() : ""; };
+  result.music_tip = get1("MUSIC_TIP");
+  result.caption = get1("CAPTION");
+  const hm = raw.match(/HASHTAGS:\s*(.+)/);
+  if (hm) result.hashtags = hm[1].trim().split(/\s+/).filter(h => h.startsWith("#"));
+  result.total_duration = get1("DURATION") || "30-45 sec";
+
+  const blocks = raw.split(/===SCENE\s*\d+===/i).filter(b => b.trim().length > 20);
+  const labels = ["HOOK","BODY 1","BODY 2","CLIMAX","CTA"];
+  const times = ["0-4 sec","5-12 sec","13-20 sec","21-28 sec","29-35 sec"];
+  blocks.forEach((block, idx) => {
+    if (idx >= 5) return;
+    const gf = (key) => {
+      const r = new RegExp(`${key}:\\s*([\\s\\S]*?)(?=\\n[A-Z_]+:|$)`,"i");
+      const m = block.match(r); return m ? m[1].trim() : "";
+    };
+    result.scenes.push({
+      scene_number: idx+1, time_range: times[idx]||"", label: labels[idx]||`SCENE ${idx+1}`,
+      video_idea: gf("VIDEO_IDEA"), ai_video_prompt: gf("AI_PROMPT"),
+      voice: gf("VOICE"), on_screen_text: gf("ON_SCREEN"), tip: gf("TIP")
+    });
+  });
+  return result.scenes.length >= 3 ? result : null;
+}
+
+// ─── GENERATE SCRIPT ──────────────────────────────────────
+async function generateScript(title) {
+  document.getElementById("selected-title-text").textContent = title;
+  document.getElementById("selected-title-box").style.display = "block";
+  document.getElementById("script-loading").classList.remove("hidden");
+  document.getElementById("script-output").classList.add("hidden");
+  document.getElementById("script-error").classList.add("hidden");
+  document.getElementById("step3-card").classList.remove("hidden");
+  setStep(3);
+
+  const prompt = `You are a Facebook Reels scriptwriter. Write a 5-scene Bengali video script.
+
+Title: ${title}
+Type: ${selectedType}
+Theme: ${selectedWeek.theme}
+
+IMPORTANT: Write LONG, DETAILED, RICH content for each field. Each VIDEO_IDEA should be 3-5 sentences. Each AI_PROMPT must be very detailed (50+ words) with camera movement, lighting, colors. Each VOICE is EXACTLY 2 short Bengali sentences, max 20 words total. Each TIP is 2-3 Bengali sentences.
+
+Use EXACTLY this plain text format:
+
+DURATION: 30-45 sec
+MUSIC_TIP: (detailed music suggestion)
+CAPTION: (2-3 sentence Bengali caption)
+HASHTAGS: #motivation #bangladesh #reels #viral #inspire #motivationalbangla #সাফল্য #অনুপ্রেরণা #bangla #fbreels
+
+===SCENE 1===
+VIDEO_IDEA: (3-5 sentences Bengali — vivid cinematic scene description)
+AI_PROMPT: (50-80 word English prompt for Kling/Pika/Runway — camera angle, movement, lighting, subject, action, color grade, mood, 4K cinematic)
+VOICE: (EXACTLY 2 short Bengali sentences, emotional, max 20 words total)
+ON_SCREEN: (1-2 punchy Bengali lines)
+TIP: (2-3 Bengali direction sentences)
+
+===SCENE 2===
+VIDEO_IDEA: (3-5 sentences Bengali)
+AI_PROMPT: (50-80 word English cinematic prompt)
+VOICE: (EXACTLY 2 short Bengali sentences, max 20 words)
+ON_SCREEN: (1-2 Bengali lines)
+TIP: (2-3 Bengali sentences)
+
+===SCENE 3===
+VIDEO_IDEA: (3-5 sentences Bengali)
+AI_PROMPT: (50-80 word English cinematic prompt)
+VOICE: (EXACTLY 2 short Bengali sentences, max 20 words)
+ON_SCREEN: (1-2 Bengali lines)
+TIP: (2-3 Bengali sentences)
+
+===SCENE 4===
+VIDEO_IDEA: (3-5 sentences Bengali)
+AI_PROMPT: (50-80 word English cinematic prompt)
+VOICE: (EXACTLY 2 short Bengali sentences, max 20 words)
+ON_SCREEN: (1-2 Bengali lines)
+TIP: (2-3 Bengali sentences)
+
+===SCENE 5===
+VIDEO_IDEA: (dark cinematic background, describe in 3-4 Bengali sentences)
+AI_PROMPT: Cinematic dark background with deep navy and gold color palette, slow-moving golden particle effects floating upward, dramatic text reveal with glow animation, ethereal fog in background, epic motivational atmosphere, slow motion, 4K ultra HD, anamorphic lens flare, emotional cinematic grade
+VOICE: (EXACTLY 2 short Bengali sentences CTA narration, max 20 words)
+ON_SCREEN: এমন অনুপ্রেরণামূলক ভিডিও প্রতিদিন পেতে এখনই Follow করুন ❤️
+TIP: (2-3 Bengali sentences on powerful ending delivery)`;
+
+  try {
+    const raw = await callClaude(prompt, 4000);
+    const parsed = parseScriptText(raw, title);
+    if (!parsed) throw new Error("parse failed");
+    currentScript = parsed;
+    renderScript(parsed);
+    document.getElementById("script-loading").classList.add("hidden");
+    document.getElementById("script-output").classList.remove("hidden");
+  } catch(e) {
+    document.getElementById("script-loading").classList.add("hidden");
+    document.getElementById("script-error").classList.remove("hidden");
+  }
+}
+
+// ─── RENDER SCRIPT ────────────────────────────────────────
+function renderScript(s) {
+  const out = document.getElementById("script-output");
+  let html = `
+    <div class="meta-grid">
+      ${ibox("⏱️","Duration",s.total_duration,false)}
+      ${ibox("🎵","Music",s.music_tip,false)}
+    </div>`;
+
+  s.scenes.forEach((scene, idx) => {
+    const col = SCENE_COLORS[idx] || "#aaa";
+    const em = SCENE_EMOJIS[scene.label] || "🎬";
+    html += `
+    <div class="scene-card" style="border:1.5px solid ${col}30">
+      <div class="scene-header" style="background:${col}18">
+        <div class="scene-title-wrap">
+          <span class="scene-emoji">${em}</span>
+          <div>
+            <div class="scene-name" style="color:${col}">SCENE ${scene.scene_number} — ${scene.label}</div>
+            <div class="scene-time">⏱️ ${scene.time_range}</div>
+          </div>
+        </div>
+        <button class="copy-scene-btn" id="copy-scene-${idx}"
+          style="border:1px solid ${col}40;color:#666;"
+          onclick="copyScene(${idx})">📋 Copy</button>
+      </div>
+      <div class="scene-body">
+        <div class="row-item">
+          <span class="row-icon">🎥</span>
+          <div><span class="row-label" style="color:${col}">Video Idea:</span><span class="row-text">${scene.video_idea}</span></div>
+        </div>
+        <div class="ai-prompt-box" style="border:1px solid ${col}35">
+          <div class="ai-prompt-header">
+            <span style="font-size:15px">🤖</span>
+            <span class="ai-prompt-label" style="color:${col}">AI Video Prompt</span>
+            <span class="ai-prompt-sub">(Kling / Pika / Runway তে দিন)</span>
+          </div>
+          <div class="ai-prompt-text">${scene.ai_video_prompt}</div>
+        </div>
+        <div class="row-item">
+          <span class="row-icon">🎙️</span>
+          <div><span class="row-label" style="color:#F9C74F">Background Voice:</span><span class="row-text italic">"${scene.voice}"</span></div>
+        </div>
+        <div class="row-item">
+          <span class="row-icon">📝</span>
+          <div><span class="row-label" style="color:#00C9A7">On-Screen Text:</span><span class="row-text bold">"${scene.on_screen_text}"</span></div>
+        </div>
+        <div class="tip-box" style="background:${col}0c;border-left:2px solid ${col}60">
+          <span class="tip-text">💡 ${scene.tip}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `
+    <div class="info-box full" style="margin-top:8px">${iboxInner("📝","Post Caption",s.caption)}</div>
+    <div class="info-box full" style="margin-top:8px">${iboxInner("🏷️","Hashtags",s.hashtags.join("  "))}</div>
+    <button class="copy-all-btn" id="copy-all-btn" onclick="copyAll()">📋 সম্পূর্ণ স্ক্রিপ্ট কপি করুন</button>`;
+
+  out.innerHTML = html;
+}
+
+function iboxInner(icon, label, val) {
+  return `<div class="info-box-label">${icon} ${label}</div><div class="info-box-val">${val}</div>`;
+}
+function ibox(icon, label, val, full) {
+  return `<div class="info-box${full?' full':''}">${iboxInner(icon,label,val)}</div>`;
+}
+
+// ─── COPY FUNCTIONS ───────────────────────────────────────
+function copyScene(idx) {
+  if (!currentScript) return;
+  const scene = currentScript.scenes[idx];
+  const text = `🎬 SCENE ${scene.scene_number} — ${scene.label} (${scene.time_range})\n\n🎥 Video Idea:\n${scene.video_idea}\n\n🤖 AI Video Prompt (Kling/Pika/Runway):\n${scene.ai_video_prompt}\n\n🎙️ Voice: "${scene.voice}"\n\n📝 On-Screen Text: "${scene.on_screen_text}"\n\n💡 Tip: ${scene.tip}`;
+  navigator.clipboard.writeText(text);
+  const btn = document.getElementById(`copy-scene-${idx}`);
+  btn.textContent = "✅ Copied";
+  setTimeout(() => { btn.textContent = "📋 Copy"; }, 2000);
+}
+
+function copyAll() {
+  if (!currentScript) return;
+  const s = currentScript;
+  const scenesText = s.scenes.map(sc =>
+    `${"─".repeat(45)}\n🎬 SCENE ${sc.scene_number} — ${sc.label} (${sc.time_range})\n\n🎥 Video Idea: ${sc.video_idea}\n\n🤖 AI Video Prompt:\n${sc.ai_video_prompt}\n\n🎙️ Voice: "${sc.voice}"\n\n📝 On-Screen Text: "${sc.on_screen_text}"\n\n💡 Tip: ${sc.tip}`
+  ).join("\n\n");
+  const text = `📱 ${s.title}\n⏱️ ${s.total_duration}\n\n${scenesText}\n\n${"═".repeat(45)}\n📝 Caption:\n${s.caption}\n\n🏷️ Hashtags: ${s.hashtags.join(" ")}\n🎵 Music: ${s.music_tip}`;
+  navigator.clipboard.writeText(text);
+  const btn = document.getElementById("copy-all-btn");
+  btn.textContent = "✅ সম্পূর্ণ স্ক্রিপ্ট কপি হয়েছে!";
+  btn.classList.add("copied");
+  setTimeout(() => { btn.textContent = "📋 সম্পূর্ণ স্ক্রিপ্ট কপি করুন"; btn.classList.remove("copied"); }, 2500);
+}
+</script>
+</body>
+</html>
